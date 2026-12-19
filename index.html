@@ -948,6 +948,13 @@
       margin-top: 12px;
     }
 
+    .smart-focus-note {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
     @media (max-width: 520px) {
       .card { padding: 24px 18px; border-radius: 22px; }
       .question-text { font-size: 18px; }
@@ -1013,6 +1020,7 @@
 
     <button class="btn-action" id="btn-start" onclick="startExamInstantly()" disabled>Hazırlanıyor... ⏳</button>
     <div class="loader" id="loading-subtext">Sorular ve güncel ayarlar yükleniyor...</div>
+    <div class="smart-focus-note" id="smart-focus-note" style="display: none;"></div>
   </div>
 
   <!-- SORU EKRANI -->
@@ -1090,8 +1098,13 @@
 // Telegram Token güvenli olarak Google Apps Script (Kod.gs) tarafına taşındı.
 const SPREADSHEET_ID = "1I02wGHAyVrFOtXvKL0W2MR63kYpZA3DHTpt_BgwUadk";
 const SHEET_GID = "335545704";
+const REPORT_SPREADSHEET_ID = "1s0zPUHzG3UDeuRoUwcEnBAclzftXPHf2ICp6PhE9Yik";
+const REPORT_SHEET_NAME = "Sinav_Ozetleri";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwbVuLeIMczfhngptYngIgXv9zyGcyu2uIt4mUt6h8zS21GF4L4qqUxO76gGQFjFOVUOg/exec";
 const CYCLE_STORAGE_KEY = "egemen_asked_cycle_v1";
+
+let weakTopicWeights = new Map();
+let weakTopicEntries = [];
 
 let currentConfig = {
   hafta: "13+14",
@@ -1923,9 +1936,176 @@ async function fetchConfig() {
   }
 }
 
+// AKILLI ZAYIF KONU AĞIRLIKLANDIRMASI (Sinav_Ozetleri Son 10 Sınav)
+function normalizeTopicText(str) {
+  return String(str || "")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/ı/g, "i")
+    .replace(/İ/g, "i")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ş/g, "s")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function getSubjectBucket(ders) {
+  const norm = normalizeTopicText(ders);
+  if (norm.includes("mat")) return "mat";
+  if (norm.includes("fen")) return "fen";
+  if (norm.includes("turk") || norm === "tr") return "turk";
+  if (norm.includes("hayat") || norm.includes("sosyal") || norm === "hb") return "hayat";
+  return "";
+}
+
+function updateSmartFocusNote() {
+  const noteEl = document.getElementById("smart-focus-note");
+  if (!noteEl) return;
+  if (weakTopicEntries.length > 0) {
+    noteEl.textContent = `🎯 Akıllı tekrar aktif: ${weakTopicEntries.length} öncelikli konu desteklenecek`;
+    noteEl.style.display = "block";
+  } else {
+    noteEl.textContent = "";
+    noteEl.style.display = "none";
+  }
+}
+
+async function fetchWeakTopicsFromReports() {
+  try {
+    const sheetParam = encodeURIComponent(REPORT_SHEET_NAME);
+    const cacheBust = Date.now();
+    let headers = [];
+    let dataRows = [];
+
+    // 1) CSV (GViz out:csv) öncelikli
+    try {
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${REPORT_SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${sheetParam}&_t=${cacheBust}`;
+      const res = await fetch(csvUrl);
+      if (res.ok) {
+        const csvText = await res.text();
+        const trimmed = csvText ? csvText.trim() : "";
+        if (trimmed && !/^<!doctype/i.test(trimmed) && !/^<html/i.test(trimmed)) {
+          const rows = parseCSV(csvText);
+          if (rows.length >= 2) {
+            headers = rows[0].map(h => String(h || "").trim());
+            dataRows = rows.slice(1);
+          }
+        }
+      }
+    } catch (e) {}
+
+    // 2) GViz JSON yedek
+    if (dataRows.length === 0) {
+      const gvizUrl = `https://docs.google.com/spreadsheets/d/${REPORT_SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${sheetParam}&_t=${cacheBust}`;
+      const response = await fetch(gvizUrl);
+      if (!response.ok) return [];
+      const text = await response.text();
+      const startIdx = text.indexOf("{");
+      const endIdx = text.lastIndexOf("}");
+      if (startIdx === -1 || endIdx <= startIdx) return [];
+      const json = JSON.parse(text.substring(startIdx, endIdx + 1));
+      if (json.status === "error" || !json.table) return [];
+
+      const getVal = (cell) => {
+        if (!cell) return "";
+        if (cell.f !== null && cell.f !== undefined && String(cell.f).trim() !== "") return String(cell.f).trim();
+        if (cell.v !== null && cell.v !== undefined) return String(cell.v).trim();
+        return "";
+      };
+
+      const cols = Array.isArray(json.table.cols) ? json.table.cols : [];
+      const rawRows = (Array.isArray(json.table.rows) ? json.table.rows : []).map(r => {
+        const cells = r && Array.isArray(r.c) ? r.c : [];
+        return cols.map((_, idx) => getVal(cells[idx]));
+      });
+      const colLabels = cols.map(c => String((c && c.label) || "").trim());
+      if (colLabels.some(Boolean)) {
+        headers = colLabels;
+        dataRows = rawRows;
+      } else if (rawRows.length >= 2) {
+        headers = rawRows[0];
+        dataRows = rawRows.slice(1);
+      }
+    }
+
+    if (headers.length === 0 || dataRows.length === 0) return [];
+
+    const normHeaders = headers.map(normalizeTopicText);
+    const errColIdx = normHeaders.findIndex(h => h.includes("hatali") || (h.includes("konu") && h.includes("ozet")));
+    if (errColIdx < 0) return [];
+
+    const nonEmptyRows = dataRows.filter(r => r && r.some(c => String(c || "").trim() !== ""));
+    const recent10 = nonEmptyRows.slice(0, 10);
+
+    const freqMap = new Map();
+    recent10.forEach(row => {
+      const rawCell = String(row[errColIdx] || "").trim();
+      if (!rawCell) return;
+      const cellNorm = normalizeTopicText(rawCell);
+      if (!cellNorm || cellNorm === "yok" || cellNorm === "hatasiz") return;
+
+      const parts = rawCell.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+      parts.forEach(part => {
+        if (part === "-") return;
+        const pNorm = normalizeTopicText(part);
+        if (!pNorm || pNorm === "yok" || pNorm === "hatasiz") return;
+
+        let bucket = "";
+        let topicLabel = part;
+        const dashIdx = part.indexOf(" - ");
+        if (dashIdx > 0) {
+          bucket = getSubjectBucket(part.slice(0, dashIdx).trim());
+          topicLabel = part.slice(dashIdx + 3).trim() || part;
+        }
+
+        const topicNorm = normalizeTopicText(topicLabel);
+        if (!topicNorm) return;
+
+        const key = `${bucket}|${topicNorm}`;
+        const existing = freqMap.get(key);
+        if (existing) {
+          existing.count++;
+        } else {
+          freqMap.set(key, { key, bucket, topicNorm, label: part, count: 1 });
+        }
+      });
+    });
+
+    const nextWeights = new Map();
+    const nextEntries = [];
+    freqMap.forEach(entry => {
+      if (entry.count >= 2) {
+        nextWeights.set(entry.key, entry.count);
+        nextEntries.push(entry);
+      }
+    });
+    nextEntries.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "tr"));
+
+    weakTopicWeights = nextWeights;
+    weakTopicEntries = nextEntries;
+    updateSmartFocusNote();
+
+    if (nextEntries.length > 0) {
+      console.log(
+        "Akıllı zayıf konular:",
+        nextEntries.map(e => `${e.label} (${e.count})`).join(", ")
+      );
+    }
+    return nextEntries;
+  } catch (e) {
+    console.log("Rapor okunamadı, standart soru seçimi devrede.");
+    return [];
+  }
+}
+
 async function preloadSystem() {
   const btn = document.getElementById("btn-start");
   const subtext = document.getElementById("loading-subtext");
+
+  // Rapor analizi sınav açılışını asla bloklamadan arka planda çalışır
+  fetchWeakTopicsFromReports();
 
   try {
     const [, questionsLoaded] = await Promise.all([
@@ -1995,31 +2175,95 @@ function getRandomElements(arr, count) {
   return shuffled.slice(0, count);
 }
 
-function pickFromSubPool(subPool, count, askedSet, alreadyPickedIds) {
+function getQuestionWeakWeight(q) {
+  if (!weakTopicWeights || weakTopicWeights.size === 0 || !q || !q.konu) return 0;
+  const topicNorm = normalizeTopicText(q.konu);
+  if (!topicNorm) return 0;
+  const bucket = getSubjectBucket(q.ders);
+  if (bucket && weakTopicWeights.has(`${bucket}|${topicNorm}`)) {
+    return weakTopicWeights.get(`${bucket}|${topicNorm}`);
+  }
+  if (weakTopicWeights.has(`|${topicNorm}`)) {
+    return weakTopicWeights.get(`|${topicNorm}`);
+  }
+  return 0;
+}
+
+function pickWeightedRandom(candidates, count) {
+  if (count <= 0 || !candidates || candidates.length === 0) return [];
+  const pool = [...candidates];
+  const chosen = [];
+  const target = Math.min(count, pool.length);
+
+  for (let i = 0; i < target; i++) {
+    let totalWeight = 0;
+    for (let j = 0; j < pool.length; j++) {
+      totalWeight += Math.max(1, getQuestionWeakWeight(pool[j]));
+    }
+    let roll = Math.random() * totalWeight;
+    let pickIdx = 0;
+    for (let j = 0; j < pool.length; j++) {
+      roll -= Math.max(1, getQuestionWeakWeight(pool[j]));
+      if (roll <= 0) {
+        pickIdx = j;
+        break;
+      }
+    }
+    chosen.push(pool[pickIdx]);
+    pool.splice(pickIdx, 1);
+  }
+  return chosen;
+}
+
+function pickFromSubPool(subPool, count, askedSet, alreadyPickedIds, weakBudgetObj) {
   if (count <= 0 || subPool.length === 0) return [];
+
+  let pickedWeak = [];
+  if (weakBudgetObj && weakBudgetObj.remaining > 0 && weakTopicWeights.size > 0) {
+    const weakTarget = Math.min(count, weakBudgetObj.remaining);
+    const weakAvail = subPool.filter(
+      q => !alreadyPickedIds.has(String(q.id)) && getQuestionWeakWeight(q) >= 2
+    );
+    if (weakAvail.length > 0) {
+      const weakFresh = weakAvail.filter(q => !askedSet.has(String(q.id)));
+      pickedWeak = pickWeightedRandom(weakFresh, weakTarget);
+      pickedWeak.forEach(q => alreadyPickedIds.add(String(q.id)));
+
+      if (pickedWeak.length < weakTarget) {
+        const weakRest = weakAvail.filter(q => !alreadyPickedIds.has(String(q.id)));
+        const extraWeak = pickWeightedRandom(weakRest, weakTarget - pickedWeak.length);
+        extraWeak.forEach(q => alreadyPickedIds.add(String(q.id)));
+        pickedWeak = [...pickedWeak, ...extraWeak];
+      }
+      weakBudgetObj.remaining = Math.max(0, weakBudgetObj.remaining - pickedWeak.length);
+    }
+  }
+
+  const remainingNeeded = count - pickedWeak.length;
+  if (remainingNeeded <= 0) return pickedWeak;
 
   const available = subPool.filter(q => !alreadyPickedIds.has(String(q.id)));
   const fresh = available.filter(q => !askedSet.has(String(q.id)));
 
-  let picked = getRandomElements(fresh, count);
-  picked.forEach(q => alreadyPickedIds.add(String(q.id)));
+  let pickedStd = getRandomElements(fresh, remainingNeeded);
+  pickedStd.forEach(q => alreadyPickedIds.add(String(q.id)));
 
-  if (picked.length < count) {
+  if (pickedStd.length < remainingNeeded) {
     subPool.forEach(q => askedSet.delete(String(q.id)));
     const remainingPool = subPool.filter(q => !alreadyPickedIds.has(String(q.id)));
-    const extra = getRandomElements(remainingPool, count - picked.length);
+    const extra = getRandomElements(remainingPool, remainingNeeded - pickedStd.length);
     extra.forEach(q => alreadyPickedIds.add(String(q.id)));
-    picked = [...picked, ...extra];
+    pickedStd = [...pickedStd, ...extra];
   }
-  return picked;
+  return [...pickedWeak, ...pickedStd];
 }
 
-function pickQuestionsSmart(subjectPool, count, weekSetting, karmaOn, askedSet, alreadyPickedIds) {
+function pickQuestionsSmart(subjectPool, count, weekSetting, karmaOn, askedSet, alreadyPickedIds, weakBudgetObj) {
   if (count <= 0 || subjectPool.length === 0) return [];
 
   const allowedWeeks = parseWeeksSetting(weekSetting);
   if (!allowedWeeks) {
-    return pickFromSubPool(subjectPool, count, askedSet, alreadyPickedIds);
+    return pickFromSubPool(subjectPool, count, askedSet, alreadyPickedIds, weakBudgetObj);
   }
 
   const focusPool = subjectPool.filter(q => allowedWeeks.has(Number(q.hafta)));
@@ -2027,23 +2271,23 @@ function pickQuestionsSmart(subjectPool, count, weekSetting, karmaOn, askedSet, 
 
   if (!karmaOn || olderPool.length === 0) {
     const targetPool = focusPool.length > 0 ? focusPool : subjectPool;
-    return pickFromSubPool(targetPool, count, askedSet, alreadyPickedIds);
+    return pickFromSubPool(targetPool, count, askedSet, alreadyPickedIds, weakBudgetObj);
   }
 
   if (focusPool.length === 0) {
-    return pickFromSubPool(olderPool, count, askedSet, alreadyPickedIds);
+    return pickFromSubPool(olderPool, count, askedSet, alreadyPickedIds, weakBudgetObj);
   }
 
   const focusTarget = Math.round(count * 0.6);
   const olderTarget = count - focusTarget;
 
-  let pickedFocus = pickFromSubPool(focusPool, focusTarget, askedSet, alreadyPickedIds);
-  let pickedOlder = pickFromSubPool(olderPool, olderTarget, askedSet, alreadyPickedIds);
+  let pickedFocus = pickFromSubPool(focusPool, focusTarget, askedSet, alreadyPickedIds, weakBudgetObj);
+  let pickedOlder = pickFromSubPool(olderPool, olderTarget, askedSet, alreadyPickedIds, weakBudgetObj);
 
   let combined = [...pickedFocus, ...pickedOlder];
 
   if (combined.length < count) {
-    const fallback = pickFromSubPool(subjectPool, count - combined.length, askedSet, alreadyPickedIds);
+    const fallback = pickFromSubPool(subjectPool, count - combined.length, askedSet, alreadyPickedIds, weakBudgetObj);
     combined = [...combined, ...fallback];
   }
 
@@ -2067,11 +2311,17 @@ function startExamInstantly() {
   const turkPool = cachedPool.filter(q => q.ders.toLowerCase().includes("türk") || q.ders.toLowerCase().includes("turk"));
   const hayatPool = cachedPool.filter(q => q.ders.toLowerCase().includes("hayat") || q.ders.toLowerCase().includes("sosyal"));
 
-  const selMatStd = pickQuestionsSmart(matStdPool, currentConfig.mat_std, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds);
-  const selMatZor = pickQuestionsSmart(matZorPool.length > 0 ? matZorPool : matStdPool, currentConfig.mat_zor, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds);
-  const selFen = pickQuestionsSmart(fenPool, currentConfig.fen, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds);
-  const selTurk = pickQuestionsSmart(turkPool, currentConfig.turk, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds);
-  const selHayat = pickQuestionsSmart(hayatPool, currentConfig.hayat, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds);
+  // Her dersin kendi kotasında en fazla %40'ı zayıf konulardan seçilir
+  const matWeakBudget = { remaining: Math.floor((currentConfig.mat_std + currentConfig.mat_zor) * 0.4) };
+  const fenWeakBudget = { remaining: Math.floor(currentConfig.fen * 0.4) };
+  const turkWeakBudget = { remaining: Math.floor(currentConfig.turk * 0.4) };
+  const hayatWeakBudget = { remaining: Math.floor(currentConfig.hayat * 0.4) };
+
+  const selMatStd = pickQuestionsSmart(matStdPool, currentConfig.mat_std, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds, matWeakBudget);
+  const selMatZor = pickQuestionsSmart(matZorPool.length > 0 ? matZorPool : matStdPool, currentConfig.mat_zor, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds, matWeakBudget);
+  const selFen = pickQuestionsSmart(fenPool, currentConfig.fen, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds, fenWeakBudget);
+  const selTurk = pickQuestionsSmart(turkPool, currentConfig.turk, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds, turkWeakBudget);
+  const selHayat = pickQuestionsSmart(hayatPool, currentConfig.hayat, currentConfig.hafta, karmaOn, askedSet, alreadyPickedIds, hayatWeakBudget);
 
   const combined = [...selMatStd, ...selMatZor, ...selFen, ...selTurk, ...selHayat];
   totalQCount = combined.length;
@@ -2095,6 +2345,7 @@ async function restartExam() {
   const btn = document.getElementById("btn-restart");
   btn.disabled = true;
   btn.innerText = "Yeni sorular hazırlanıyor... ⏳";
+  fetchWeakTopicsFromReports();
   await fetchConfig();
   btn.disabled = false;
   btn.innerText = "🔄 Yeni Sınavla Tekrar Dene";
