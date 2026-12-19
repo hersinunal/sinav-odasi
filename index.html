@@ -221,7 +221,7 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 22px 20px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
     .question-text {
       font-size: 21px;
@@ -229,6 +229,168 @@
       line-height: 1.5;
       color: var(--text);
       text-align: left;
+    }
+
+    /* İŞLEM / KARALAMA TAHTASI */
+    .scratchpad-wrap {
+      margin-bottom: 18px;
+    }
+    .scratchpad-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .scratchpad-toggle:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .scratchpad-toggle:active {
+      transform: scale(0.99);
+    }
+    .scratchpad-toggle.math-highlight {
+      border-style: solid;
+      border-color: rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.1);
+      color: #1D4ED8;
+      box-shadow: 0 4px 14px -6px rgba(37, 99, 235, 0.35);
+    }
+    .scratchpad-toggle.math-highlight:hover {
+      background: rgba(59, 130, 246, 0.16);
+      color: #1E40AF;
+    }
+    body.dark .scratchpad-toggle.math-highlight {
+      border-color: rgba(147, 197, 253, 0.45);
+      background: rgba(59, 130, 246, 0.18);
+      color: #93C5FD;
+      box-shadow: 0 4px 16px -6px rgba(59, 130, 246, 0.4);
+    }
+    body.dark .scratchpad-toggle.math-highlight:hover {
+      background: rgba(59, 130, 246, 0.26);
+      color: #BFDBFE;
+    }
+    .scratchpad-toggle.open {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    body.dark .scratchpad-toggle.open {
+      color: #C7D2FE;
+    }
+    .scratchpad-toggle-state {
+      font-size: 12.5px;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    .scratchpad-panel {
+      display: none;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+    }
+    .scratchpad-panel.open {
+      display: block;
+    }
+    .scratchpad-canvas-wrap {
+      position: relative;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    body.dark .scratchpad-canvas-wrap {
+      background-color: #0B1220;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    }
+    #scratchpad-canvas {
+      display: block;
+      width: 100%;
+      height: 250px;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
+    }
+    .scratchpad-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      opacity: 0.65;
+      padding: 16px;
+      text-align: center;
+      transition: opacity 0.18s ease;
+    }
+    .scratchpad-hint.hidden {
+      opacity: 0;
+    }
+    .scratchpad-toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .scratch-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .scratch-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: #94A3B8;
+    }
+    .scratch-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .scratch-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .pen-swatch {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(148, 163, 184, 0.6);
+      flex-shrink: 0;
     }
 
     .options {
@@ -478,6 +640,8 @@
       .question-text { font-size: 18px; }
       .btn-opt { font-size: 16px; padding: 14px 14px; }
       .info-pills { grid-template-columns: 1fr; }
+      #scratchpad-canvas { height: 220px; }
+      .scratch-btn { font-size: 13px; padding: 8px 6px; }
     }
   </style>
 </head>
@@ -527,6 +691,28 @@
 
     <div class="question-box">
       <div class="question-text" id="question-text">...</div>
+    </div>
+
+    <div class="scratchpad-wrap">
+      <button type="button" class="scratchpad-toggle" id="btn-scratchpad-toggle" aria-expanded="false" aria-controls="scratchpad-panel" onclick="toggleScratchpad()">
+        <span>✏️ İşlem Tahtası</span>
+        <span class="scratchpad-toggle-state" id="scratchpad-toggle-state">Aç ▾</span>
+      </button>
+
+      <div class="scratchpad-panel" id="scratchpad-panel">
+        <div class="scratchpad-canvas-wrap">
+          <canvas id="scratchpad-canvas" aria-label="İşlem ve karalama tahtası"></canvas>
+          <div class="scratchpad-hint" id="scratchpad-hint">Parmağınla veya kalemle buraya işlem yapabilirsin</div>
+        </div>
+        <div class="scratchpad-toolbar">
+          <button type="button" class="scratch-btn" id="btn-scratch-color" onclick="cycleScratchColor()" aria-label="Kalem rengini değiştir">
+            <span class="pen-swatch" id="scratch-color-dot"></span>
+            <span id="scratch-color-label">Siyah</span>
+          </button>
+          <button type="button" class="scratch-btn" id="btn-scratch-undo" onclick="undoScratchStroke()" disabled>↩️ Geri Al</button>
+          <button type="button" class="scratch-btn" id="btn-scratch-clear" onclick="clearScratchpad()" disabled>🗑️ Temizle</button>
+        </div>
+      </div>
     </div>
 
     <div class="options" id="options-container"></div>
@@ -599,8 +785,296 @@ function toggleTheme() {
   const isDark = document.body.classList.toggle("dark");
   document.getElementById("theme-btn").innerText = isDark ? "☀️ Gündüz Modu" : "🌙 Gece Modu";
   try { localStorage.setItem("egemen_theme", isDark ? "dark" : "light"); } catch (e) {}
+  syncScratchpadTheme();
 }
 initTheme();
+
+// İŞLEM / KARALAMA TAHTASI (iPad Safari + Apple Pencil + Touch + Mouse)
+const SCRATCH_PALETTES = {
+  light: [
+    { key: "base", label: "Siyah", hex: "#0F172A" },
+    { key: "accent", label: "Mavi", hex: "#2563EB" },
+    { key: "red", label: "Kırmızı", hex: "#DC2626" }
+  ],
+  dark: [
+    { key: "base", label: "Beyaz", hex: "#F8FAFC" },
+    { key: "accent", label: "Sarı", hex: "#FACC15" }
+  ]
+};
+
+const scratchCanvas = document.getElementById("scratchpad-canvas");
+const scratchCtx = scratchCanvas.getContext("2d");
+const scratchPanel = document.getElementById("scratchpad-panel");
+const scratchToggleBtn = document.getElementById("btn-scratchpad-toggle");
+const scratchToggleState = document.getElementById("scratchpad-toggle-state");
+const scratchHint = document.getElementById("scratchpad-hint");
+const scratchColorDot = document.getElementById("scratch-color-dot");
+const scratchColorLabel = document.getElementById("scratch-color-label");
+const scratchUndoBtn = document.getElementById("btn-scratch-undo");
+const scratchClearBtn = document.getElementById("btn-scratch-clear");
+
+let isScratchpadOpen = false;
+let scratchColorIdx = 0;
+let scratchStrokes = [];
+let activeScratchStroke = null;
+let activeScratchPointerId = null;
+
+function isDarkModeActive() {
+  return document.body.classList.contains("dark");
+}
+
+function getScratchPalette() {
+  return isDarkModeActive() ? SCRATCH_PALETTES.dark : SCRATCH_PALETTES.light;
+}
+
+function resolveStrokeColor(colorKey) {
+  const dark = isDarkModeActive();
+  if (colorKey === "base") return dark ? "#F8FAFC" : "#0F172A";
+  if (colorKey === "accent") return dark ? "#FACC15" : "#2563EB";
+  if (colorKey === "red") return dark ? "#F87171" : "#DC2626";
+  return dark ? "#F8FAFC" : "#0F172A";
+}
+
+function updateScratchColorUI() {
+  const palette = getScratchPalette();
+  if (scratchColorIdx >= palette.length) scratchColorIdx = 0;
+  const active = palette[scratchColorIdx];
+  scratchColorDot.style.backgroundColor = active.hex;
+  scratchColorLabel.innerText = active.label;
+}
+
+function updateScratchActionButtons() {
+  const hasContent = scratchStrokes.length > 0 || activeScratchStroke !== null;
+  scratchUndoBtn.disabled = scratchStrokes.length === 0;
+  scratchClearBtn.disabled = !hasContent;
+  scratchHint.classList.toggle("hidden", hasContent);
+}
+
+function syncScratchpadTheme() {
+  updateScratchColorUI();
+  if (isScratchpadOpen) {
+    redrawScratchpad();
+  }
+}
+
+function cycleScratchColor() {
+  const palette = getScratchPalette();
+  scratchColorIdx = (scratchColorIdx + 1) % palette.length;
+  updateScratchColorUI();
+}
+
+function resizeScratchpadCanvas() {
+  const rect = scratchCanvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const targetW = Math.round(rect.width * dpr);
+  const targetH = Math.round(rect.height * dpr);
+  if (scratchCanvas.width !== targetW || scratchCanvas.height !== targetH) {
+    scratchCanvas.width = targetW;
+    scratchCanvas.height = targetH;
+  }
+  scratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  redrawScratchpad();
+}
+
+function drawSingleStroke(stroke) {
+  if (!stroke || !stroke.points || stroke.points.length === 0) return;
+  const pts = stroke.points;
+  const color = resolveStrokeColor(stroke.colorKey);
+  const width = stroke.width || 3.2;
+
+  scratchCtx.strokeStyle = color;
+  scratchCtx.fillStyle = color;
+  scratchCtx.lineWidth = width;
+  scratchCtx.lineCap = "round";
+  scratchCtx.lineJoin = "round";
+
+  if (pts.length === 1) {
+    scratchCtx.beginPath();
+    scratchCtx.arc(pts[0].x, pts[0].y, width / 2, 0, Math.PI * 2);
+    scratchCtx.fill();
+    return;
+  }
+
+  scratchCtx.beginPath();
+  scratchCtx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const midX = (pts[i].x + pts[i + 1].x) / 2;
+    const midY = (pts[i].y + pts[i + 1].y) / 2;
+    scratchCtx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+  }
+  const last = pts[pts.length - 1];
+  scratchCtx.lineTo(last.x, last.y);
+  scratchCtx.stroke();
+}
+
+function redrawScratchpad() {
+  const rect = scratchCanvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  scratchCtx.clearRect(0, 0, rect.width, rect.height);
+  for (let i = 0; i < scratchStrokes.length; i++) {
+    drawSingleStroke(scratchStrokes[i]);
+  }
+  if (activeScratchStroke) {
+    drawSingleStroke(activeScratchStroke);
+  }
+}
+
+function getScratchPoint(e) {
+  const rect = scratchCanvas.getBoundingClientRect();
+  return {
+    x: e.clientX - rect.left,
+    y: e.clientY - rect.top
+  };
+}
+
+function finishActiveStroke() {
+  if (!activeScratchStroke) return;
+  scratchStrokes.push(activeScratchStroke);
+  activeScratchStroke = null;
+  activeScratchPointerId = null;
+  redrawScratchpad();
+  updateScratchActionButtons();
+}
+
+function toggleScratchpad() {
+  isScratchpadOpen = !isScratchpadOpen;
+  scratchPanel.classList.toggle("open", isScratchpadOpen);
+  scratchToggleBtn.classList.toggle("open", isScratchpadOpen);
+  scratchToggleBtn.setAttribute("aria-expanded", String(isScratchpadOpen));
+  scratchToggleState.innerText = isScratchpadOpen ? "Kapat ▴" : "Aç ▾";
+
+  if (isScratchpadOpen) {
+    requestAnimationFrame(() => {
+      resizeScratchpadCanvas();
+      updateScratchActionButtons();
+    });
+  }
+}
+
+function undoScratchStroke() {
+  if (scratchStrokes.length === 0) return;
+  scratchStrokes.pop();
+  redrawScratchpad();
+  updateScratchActionButtons();
+}
+
+function clearScratchpad() {
+  scratchStrokes = [];
+  activeScratchStroke = null;
+  activeScratchPointerId = null;
+  const rect = scratchCanvas.getBoundingClientRect();
+  if (rect.width && rect.height) {
+    scratchCtx.clearRect(0, 0, rect.width, rect.height);
+  }
+  updateScratchActionButtons();
+}
+
+function resetScratchpad(dersName) {
+  clearScratchpad();
+  isScratchpadOpen = false;
+  scratchPanel.classList.remove("open");
+  scratchToggleBtn.classList.remove("open");
+  scratchToggleBtn.setAttribute("aria-expanded", "false");
+  scratchToggleState.innerText = "Aç ▾";
+
+  const isMath = typeof dersName === "string" && dersName.toLowerCase().includes("mat");
+  scratchToggleBtn.classList.toggle("math-highlight", isMath);
+}
+
+scratchCanvas.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  if (activeScratchPointerId !== null && activeScratchPointerId !== e.pointerId) return;
+
+  e.preventDefault();
+  activeScratchPointerId = e.pointerId;
+  try { scratchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+  const palette = getScratchPalette();
+  const activeColor = palette[scratchColorIdx] || palette[0];
+  const pt = getScratchPoint(e);
+
+  activeScratchStroke = {
+    colorKey: activeColor.key,
+    width: e.pointerType === "pen" ? 3.0 : 3.4,
+    points: [pt]
+  };
+  drawSingleStroke(activeScratchStroke);
+  updateScratchActionButtons();
+});
+
+scratchCanvas.addEventListener("pointermove", (e) => {
+  if (activeScratchPointerId !== e.pointerId || !activeScratchStroke) return;
+  e.preventDefault();
+
+  const evList = (typeof e.getCoalescedEvents === "function" && e.getCoalescedEvents().length > 0)
+    ? e.getCoalescedEvents()
+    : [e];
+
+  scratchCtx.strokeStyle = resolveStrokeColor(activeScratchStroke.colorKey);
+  scratchCtx.lineWidth = activeScratchStroke.width;
+  scratchCtx.lineCap = "round";
+  scratchCtx.lineJoin = "round";
+
+  const pts = activeScratchStroke.points;
+  for (let i = 0; i < evList.length; i++) {
+    const pt = getScratchPoint(evList[i]);
+    const prev = pts[pts.length - 1];
+    const dx = pt.x - prev.x;
+    const dy = pt.y - prev.y;
+    if (dx * dx + dy * dy < 2.25) continue;
+
+    pts.push(pt);
+    const n = pts.length;
+    if (n === 2) {
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      scratchCtx.beginPath();
+      scratchCtx.moveTo(pts[0].x, pts[0].y);
+      scratchCtx.lineTo(midX, midY);
+      scratchCtx.stroke();
+    } else if (n >= 3) {
+      const p0 = pts[n - 3];
+      const p1 = pts[n - 2];
+      const p2 = pts[n - 1];
+      const mid1X = (p0.x + p1.x) / 2;
+      const mid1Y = (p0.y + p1.y) / 2;
+      const mid2X = (p1.x + p2.x) / 2;
+      const mid2Y = (p1.y + p2.y) / 2;
+      scratchCtx.beginPath();
+      scratchCtx.moveTo(mid1X, mid1Y);
+      scratchCtx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+      scratchCtx.stroke();
+    }
+  }
+});
+
+scratchCanvas.addEventListener("pointerup", (e) => {
+  if (activeScratchPointerId !== e.pointerId) return;
+  try { scratchCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  finishActiveStroke();
+});
+
+scratchCanvas.addEventListener("pointercancel", (e) => {
+  if (activeScratchPointerId !== e.pointerId) return;
+  finishActiveStroke();
+});
+
+scratchCanvas.addEventListener("lostpointercapture", () => {
+  finishActiveStroke();
+});
+
+// iPad Safari sayfa kaymasını ve istenmeyen dokunmatik hareketleri engelle
+scratchCanvas.addEventListener("touchstart", (e) => { e.preventDefault(); }, { passive: false });
+scratchCanvas.addEventListener("touchmove", (e) => { e.preventDefault(); }, { passive: false });
+scratchCanvas.addEventListener("gesturestart", (e) => { e.preventDefault(); }, { passive: false });
+
+window.addEventListener("resize", () => {
+  if (isScratchpadOpen) resizeScratchpadCanvas();
+});
+
+updateScratchColorUI();
+updateScratchActionButtons();
 
 // DÖNGÜSEL (TEKRARSIZ) HAFIZA
 function getAskedCycleSet() {
@@ -954,6 +1428,7 @@ function getSubjectBadgeClass(ders) {
 function renderQuestion() {
   const q = activeQuestions[currentIndex];
   selectedOptionKey = null;
+  resetScratchpad(q.ders);
 
   const pct = Math.round((currentIndex / totalQCount) * 100);
   document.getElementById("progress-label").innerText = `Soru ${currentIndex + 1} / ${totalQCount}`;
@@ -1080,6 +1555,7 @@ function renderReviewList() {
 }
 
 async function finishQuiz() {
+  resetScratchpad();
   document.getElementById("screen-quiz").style.display = "none";
   document.getElementById("screen-result").style.display = "block";
 
