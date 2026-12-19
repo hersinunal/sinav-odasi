@@ -52,6 +52,79 @@
       --shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
     }
 
+    /* ÖZEL TEMALAR (Gece/Gündüz moduyla tam uyumlu) */
+    body[data-theme="space"] {
+      --primary: #7C3AED;
+      --primary-hover: #6D28D9;
+      --primary-soft: #EDE9FE;
+      --bg-grad:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.55) 1px, transparent 1.5px),
+        radial-gradient(circle at 78% 16%, rgba(196, 181, 253, 0.65) 1.5px, transparent 2px),
+        radial-gradient(circle at 64% 78%, rgba(255, 255, 255, 0.45) 1px, transparent 1.5px),
+        radial-gradient(circle at 28% 82%, rgba(167, 139, 250, 0.55) 1.5px, transparent 2px),
+        linear-gradient(145deg, #1E1B4B 0%, #312E81 50%, #4C1D95 100%);
+      --card-bg: #FAFBFF;
+      --surface: #F3F4FF;
+      --surface-hover: #E9ECFF;
+      --border: #C7D2FE;
+      --shadow: 0 24px 50px -12px rgba(15, 10, 56, 0.45);
+    }
+    body[data-theme="space"].dark {
+      --primary: #A78BFA;
+      --primary-hover: #C4B5FD;
+      --primary-soft: rgba(167, 139, 250, 0.18);
+      --bg-grad:
+        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.7) 1px, transparent 1.5px),
+        radial-gradient(circle at 82% 18%, rgba(196, 181, 253, 0.75) 1.5px, transparent 2px),
+        radial-gradient(circle at 70% 75%, rgba(255, 255, 255, 0.55) 1px, transparent 1.5px),
+        radial-gradient(circle at 24% 84%, rgba(129, 140, 248, 0.65) 1.5px, transparent 2px),
+        linear-gradient(145deg, #050816 0%, #11163B 52%, #1E103C 100%);
+      --card-bg: #111833;
+      --surface: #0A0F24;
+      --surface-hover: #1C254A;
+      --border: #3730A3;
+      --shadow: 0 28px 56px -12px rgba(0, 0, 0, 0.72);
+    }
+    body[data-theme="space"] .progress-fill {
+      background: linear-gradient(90deg, #7C3AED, #EC4899);
+    }
+
+    body[data-theme="kartal"] {
+      --primary: #18181B;
+      --primary-hover: #27272A;
+      --primary-soft: #F4F4F5;
+      --bg-grad: linear-gradient(145deg, #F4F4F5 0%, #E4E4E7 50%, #FAFAFA 100%);
+      --card-bg: #FFFFFF;
+      --surface: #F4F4F5;
+      --surface-hover: #E4E4E7;
+      --border: #D4D4D8;
+      --text: #09090B;
+      --text-muted: #52525B;
+      --shadow: 0 20px 44px -12px rgba(9, 9, 11, 0.18);
+    }
+    body[data-theme="kartal"].dark {
+      --primary: #DC2626;
+      --primary-hover: #EF4444;
+      --primary-soft: rgba(220, 38, 38, 0.18);
+      --bg-grad: linear-gradient(145deg, #09090B 0%, #18181B 52%, #09090B 100%);
+      --card-bg: #18181B;
+      --surface: #09090B;
+      --surface-hover: #27272A;
+      --border: #3F3F46;
+      --text: #FAFAFA;
+      --text-muted: #A1A1AA;
+      --shadow: 0 26px 52px -12px rgba(0, 0, 0, 0.75);
+    }
+    body[data-theme="kartal"] .progress-fill {
+      background: linear-gradient(90deg, #18181B, #DC2626);
+    }
+    body[data-theme="kartal"].dark .progress-fill {
+      background: linear-gradient(90deg, #FAFAFA, #DC2626);
+    }
+    body[data-theme="kartal"] .hero-icon {
+      border: 2px solid #DC2626;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -158,6 +231,166 @@
     .info-pill-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 4px; }
     .info-pill-val { font-size: 15px; font-weight: 800; color: var(--text); }
 
+    /* SERİ, YILDIZ VE TEMA ÇEKMECESİ */
+    .gamify-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .gamify-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .gamify-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gamify-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+    }
+    .gamify-badge.streak {
+      background: rgba(249, 115, 22, 0.12);
+      border-color: rgba(249, 115, 22, 0.35);
+      color: #C2410C;
+    }
+    body.dark .gamify-badge.streak {
+      background: rgba(249, 115, 22, 0.18);
+      color: #FDBA74;
+    }
+    .gamify-badge.stars {
+      background: var(--gold-bg);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold-text);
+    }
+    .btn-themes {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .btn-themes:hover { background: var(--surface-hover); border-color: var(--primary); }
+    .btn-themes:active { transform: scale(0.97); }
+    .btn-themes.open {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    body.dark .btn-themes.open { color: #E0E7FF; }
+
+    .theme-drawer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .theme-drawer.open { display: block; }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .theme-option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 11px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .theme-option:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+    .theme-option:active:not(:disabled) { transform: scale(0.98); }
+    .theme-option.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+    }
+    .theme-option:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .theme-option-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .theme-swatch-bar {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .theme-swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+    .theme-option-name {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .theme-option-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .theme-option.active .theme-option-meta {
+      color: var(--primary);
+    }
+    body.dark .theme-option.active .theme-option-meta {
+      color: #E0E7FF;
+    }
+
+    .reward-banner {
+      display: none;
+      margin: 12px 0 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--gold-bg);
+      border: 1.5px solid var(--gold-border);
+      color: var(--gold-text);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.45;
+    }
+
     /* SORU EKRANI */
     .progress-header {
       display: flex;
@@ -226,9 +459,89 @@
     .question-text {
       font-size: 21px;
       font-weight: 800;
-      line-height: 1.5;
+      line-height: 1.62;
       color: var(--text);
       text-align: left;
+    }
+    .q-word {
+      display: inline;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 1px 3px;
+      margin: 0 -1px;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .q-word:hover {
+      background-color: rgba(250, 204, 21, 0.22);
+    }
+    .q-word:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .q-word.highlighted {
+      background-color: #FEF08A;
+      color: #0F172A;
+      box-shadow: inset 0 -2px 0 #EAB308;
+    }
+    body.dark .q-word.highlighted {
+      background-color: rgba(245, 158, 11, 0.34);
+      color: #FEF3C7;
+      box-shadow: inset 0 -2px 0 #F59E0B;
+    }
+
+    .question-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .q-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .q-tool-btn:hover {
+      background: var(--surface-hover);
+      border-color: #94A3B8;
+    }
+    .q-tool-btn:active {
+      transform: scale(0.97);
+    }
+    .q-tool-btn.speaking {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    body.dark .q-tool-btn.speaking {
+      color: #E0E7FF;
+    }
+    .q-tool-btn.clear-hl {
+      display: none;
+      background: var(--gold-bg);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold-text);
+    }
+    .q-tool-btn.clear-hl.visible {
+      display: inline-flex;
     }
 
     /* İŞLEM / KARALAMA TAHTASI */
@@ -640,8 +953,16 @@
       .question-text { font-size: 18px; }
       .btn-opt { font-size: 16px; padding: 14px 14px; }
       .info-pills { grid-template-columns: 1fr; }
+      .theme-grid { grid-template-columns: 1fr; }
       #scratchpad-canvas { height: 220px; }
       .scratch-btn { font-size: 13px; padding: 8px 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -663,6 +984,21 @@
       Soruları son kelimesine kadar dikkatlice oku, şıkkını seç ve onayla!<br>
       Barajı geçince <b>1 saatlik</b> tablet hakkın açılır.
     </p>
+
+    <div class="gamify-card">
+      <div class="gamify-row">
+        <div class="gamify-badges">
+          <div class="gamify-badge streak" id="badge-streak">🔥 0 Günlük Seri</div>
+          <div class="gamify-badge stars" id="badge-stars">⭐ 0 Yıldız</div>
+        </div>
+        <button type="button" class="btn-themes" id="btn-themes-toggle" aria-expanded="false" aria-controls="theme-drawer" onclick="toggleThemeDrawer()">
+          🎨 Temalarım
+        </button>
+      </div>
+      <div class="theme-drawer" id="theme-drawer">
+        <div class="theme-grid" id="theme-grid"></div>
+      </div>
+    </div>
 
     <div class="info-pills">
       <div class="info-pill">
@@ -691,6 +1027,10 @@
 
     <div class="question-box">
       <div class="question-text" id="question-text">...</div>
+      <div class="question-tools">
+        <button type="button" class="q-tool-btn" id="btn-tts" aria-pressed="false" onclick="toggleQuestionSpeech()">🔊 Dinle</button>
+        <button type="button" class="q-tool-btn clear-hl" id="btn-clear-highlights" onclick="clearQuestionHighlights()">🖍️ İşaretleri Temizle</button>
+      </div>
     </div>
 
     <div class="scratchpad-wrap">
@@ -732,6 +1072,7 @@
     </div>
 
     <div class="status-box" id="result-status">...</div>
+    <div class="reward-banner" id="reward-banner"></div>
     <div class="subject-stats" id="subject-stats"></div>
 
     <div class="review-tabs">
@@ -788,6 +1129,348 @@ function toggleTheme() {
   syncScratchpadTheme();
 }
 initTheme();
+
+// GÜNLÜK SERİ (STREAK) VE YILDIZLA AÇILAN TEMALAR (localStorage)
+const PROGRESS_STORAGE_KEY = "egemen_progress_v1";
+const UNLOCKABLE_THEMES = [
+  {
+    id: "default",
+    name: "Varsayılan",
+    icon: "🚀",
+    cost: 0,
+    swatches: ["#4F46E5", "#EEF2FF", "#10B981"]
+  },
+  {
+    id: "space",
+    name: "Uzay Kaşifi",
+    icon: "🌌",
+    cost: 2,
+    swatches: ["#1E1B4B", "#7C3AED", "#EC4899"]
+  },
+  {
+    id: "kartal",
+    name: "Siyah-Beyaz Kartal",
+    icon: "🦅",
+    cost: 4,
+    swatches: ["#09090B", "#FFFFFF", "#DC2626"]
+  }
+];
+
+function getLocalDateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getYesterdayDateKey() {
+  const now = new Date();
+  return getLocalDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+}
+
+function loadUserProgress() {
+  try {
+    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (!raw) return { stars: 0, streak: 0, lastPassDate: null, selectedTheme: "default" };
+    const parsed = JSON.parse(raw);
+    return {
+      stars: Math.max(0, parseInt(parsed.stars, 10) || 0),
+      streak: Math.max(0, parseInt(parsed.streak, 10) || 0),
+      lastPassDate: typeof parsed.lastPassDate === "string" ? parsed.lastPassDate : null,
+      selectedTheme: typeof parsed.selectedTheme === "string" ? parsed.selectedTheme : "default"
+    };
+  } catch (e) {
+    return { stars: 0, streak: 0, lastPassDate: null, selectedTheme: "default" };
+  }
+}
+
+function saveUserProgress(progress) {
+  try {
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+  } catch (e) {}
+}
+
+function getActiveStreakCount(progress) {
+  if (!progress.lastPassDate || progress.streak <= 0) return 0;
+  const today = getLocalDateKey(new Date());
+  const yesterday = getYesterdayDateKey();
+  if (progress.lastPassDate === today || progress.lastPassDate === yesterday) {
+    return progress.streak;
+  }
+  return 0;
+}
+
+function applyCosmeticTheme(themeId) {
+  const valid = UNLOCKABLE_THEMES.find(t => t.id === themeId);
+  const chosen = valid ? valid.id : "default";
+  if (chosen === "default") {
+    document.body.removeAttribute("data-theme");
+  } else {
+    document.body.setAttribute("data-theme", chosen);
+  }
+  if (typeof syncScratchpadTheme === "function") {
+    syncScratchpadTheme();
+  }
+}
+
+function renderGamifyUI() {
+  const progress = loadUserProgress();
+  const activeStreak = getActiveStreakCount(progress);
+
+  const streakEl = document.getElementById("badge-streak");
+  const starsEl = document.getElementById("badge-stars");
+  if (streakEl) streakEl.textContent = `🔥 ${activeStreak} Günlük Seri`;
+  if (starsEl) starsEl.textContent = `⭐ ${progress.stars} Yıldız`;
+
+  const selectedThemeDef = UNLOCKABLE_THEMES.find(t => t.id === progress.selectedTheme);
+  const effectiveTheme = (selectedThemeDef && progress.stars >= selectedThemeDef.cost)
+    ? selectedThemeDef.id
+    : "default";
+  applyCosmeticTheme(effectiveTheme);
+
+  const grid = document.getElementById("theme-grid");
+  if (!grid) return;
+  grid.textContent = "";
+
+  UNLOCKABLE_THEMES.forEach(theme => {
+    const unlocked = progress.stars >= theme.cost;
+    const isActive = effectiveTheme === theme.id;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "theme-option" + (isActive ? " active" : "");
+    btn.disabled = !unlocked;
+    btn.setAttribute("aria-pressed", String(isActive));
+
+    const topRow = document.createElement("div");
+    topRow.className = "theme-option-top";
+
+    const iconSpan = document.createElement("span");
+    iconSpan.textContent = theme.icon;
+
+    const swatchBar = document.createElement("span");
+    swatchBar.className = "theme-swatch-bar";
+    theme.swatches.forEach(hex => {
+      const dot = document.createElement("span");
+      dot.className = "theme-swatch-dot";
+      dot.style.backgroundColor = hex;
+      swatchBar.appendChild(dot);
+    });
+
+    topRow.appendChild(iconSpan);
+    topRow.appendChild(swatchBar);
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "theme-option-name";
+    nameEl.textContent = theme.name;
+
+    const metaEl = document.createElement("div");
+    metaEl.className = "theme-option-meta";
+    if (!unlocked) {
+      metaEl.textContent = `🔒 ${theme.cost} ⭐ ile açılır`;
+    } else if (isActive) {
+      metaEl.textContent = "✓ Seçili";
+    } else {
+      metaEl.textContent = "Açık • Seç";
+    }
+
+    btn.appendChild(topRow);
+    btn.appendChild(nameEl);
+    btn.appendChild(metaEl);
+
+    if (unlocked) {
+      btn.addEventListener("click", () => selectCosmeticTheme(theme.id));
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function selectCosmeticTheme(themeId) {
+  const progress = loadUserProgress();
+  const theme = UNLOCKABLE_THEMES.find(t => t.id === themeId);
+  if (!theme || progress.stars < theme.cost) return;
+  progress.selectedTheme = theme.id;
+  saveUserProgress(progress);
+  renderGamifyUI();
+}
+
+function toggleThemeDrawer() {
+  const drawer = document.getElementById("theme-drawer");
+  const btn = document.getElementById("btn-themes-toggle");
+  if (!drawer || !btn) return;
+  const isOpen = drawer.classList.toggle("open");
+  btn.classList.toggle("open", isOpen);
+  btn.setAttribute("aria-expanded", String(isOpen));
+}
+
+function recordExamPassReward() {
+  const progress = loadUserProgress();
+  const prevStars = progress.stars;
+  const today = getLocalDateKey(new Date());
+  const yesterday = getYesterdayDateKey();
+
+  let streakIncreased = false;
+  if (progress.lastPassDate !== today) {
+    if (progress.lastPassDate === yesterday) {
+      progress.streak = Math.max(1, progress.streak + 1);
+    } else {
+      progress.streak = 1;
+    }
+    progress.lastPassDate = today;
+    streakIncreased = true;
+  }
+
+  progress.stars = prevStars + 1;
+  saveUserProgress(progress);
+  renderGamifyUI();
+
+  const newlyUnlocked = UNLOCKABLE_THEMES.filter(
+    t => t.cost > prevStars && t.cost <= progress.stars
+  );
+
+  return {
+    stars: progress.stars,
+    streak: progress.streak,
+    streakIncreased,
+    newlyUnlocked
+  };
+}
+
+// SORU METNİ FOSFORLU KALEM (KELİME VURGULAMA)
+function renderQuestionTextWithHighlighter(text) {
+  const qEl = document.getElementById("question-text");
+  qEl.textContent = "";
+
+  const tokens = String(text || "").split(/(\s+)/);
+  tokens.forEach(token => {
+    if (!token) return;
+    if (/^\s+$/.test(token)) {
+      qEl.appendChild(document.createTextNode(token));
+      return;
+    }
+    const span = document.createElement("span");
+    span.className = "q-word";
+    span.textContent = token;
+    span.setAttribute("role", "button");
+    span.setAttribute("tabindex", "0");
+    span.setAttribute("aria-pressed", "false");
+
+    const toggleWord = () => {
+      const isHl = span.classList.toggle("highlighted");
+      span.setAttribute("aria-pressed", String(isHl));
+      updateHighlightClearButton();
+    };
+
+    span.addEventListener("click", toggleWord);
+    span.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleWord();
+      }
+    });
+    qEl.appendChild(span);
+  });
+
+  updateHighlightClearButton();
+}
+
+function updateHighlightClearButton() {
+  const btn = document.getElementById("btn-clear-highlights");
+  if (!btn) return;
+  const count = document.querySelectorAll("#question-text .q-word.highlighted").length;
+  btn.classList.toggle("visible", count > 0);
+}
+
+function clearQuestionHighlights() {
+  document.querySelectorAll("#question-text .q-word.highlighted").forEach(el => {
+    el.classList.remove("highlighted");
+    el.setAttribute("aria-pressed", "false");
+  });
+  updateHighlightClearButton();
+}
+
+// SESLİ SORU OKUMA (Web Speech API - tr-TR)
+const ttsSupported = ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance !== "undefined");
+let isSpeakingQuestion = false;
+let speechSessionId = 0;
+
+function initTTSButton() {
+  const btn = document.getElementById("btn-tts");
+  if (!btn) return;
+  if (!ttsSupported) {
+    btn.style.display = "none";
+  }
+}
+
+function updateTTSButtonUI(speaking) {
+  const btn = document.getElementById("btn-tts");
+  if (!btn) return;
+  btn.classList.toggle("speaking", speaking);
+  btn.setAttribute("aria-pressed", String(speaking));
+  btn.textContent = speaking ? "⏹️ Durdur" : "🔊 Dinle";
+}
+
+function getTurkishVoice() {
+  if (!ttsSupported) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  return (
+    voices.find(v => v.lang && v.lang.toLowerCase() === "tr-tr") ||
+    voices.find(v => v.lang && v.lang.toLowerCase().startsWith("tr")) ||
+    null
+  );
+}
+
+function stopQuestionSpeech() {
+  speechSessionId++;
+  isSpeakingQuestion = false;
+  if (ttsSupported) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  updateTTSButtonUI(false);
+}
+
+function toggleQuestionSpeech() {
+  if (!ttsSupported) return;
+  if (isSpeakingQuestion || window.speechSynthesis.speaking) {
+    stopQuestionSpeech();
+    return;
+  }
+
+  const currentQ = activeQuestions[currentIndex];
+  if (!currentQ || !currentQ.q) return;
+
+  try { window.speechSynthesis.cancel(); } catch (e) {}
+  const mySession = ++speechSessionId;
+
+  const utterance = new SpeechSynthesisUtterance(currentQ.q);
+  utterance.lang = "tr-TR";
+  utterance.rate = 0.92;
+  utterance.pitch = 1.0;
+
+  const trVoice = getTurkishVoice();
+  if (trVoice) utterance.voice = trVoice;
+
+  utterance.onend = () => {
+    if (mySession !== speechSessionId) return;
+    isSpeakingQuestion = false;
+    updateTTSButtonUI(false);
+  };
+  utterance.onerror = () => {
+    if (mySession !== speechSessionId) return;
+    isSpeakingQuestion = false;
+    updateTTSButtonUI(false);
+  };
+
+  isSpeakingQuestion = true;
+  updateTTSButtonUI(true);
+  window.speechSynthesis.speak(utterance);
+}
+
+if (ttsSupported && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+  window.speechSynthesis.onvoiceschanged = () => { getTurkishVoice(); };
+}
+window.addEventListener("beforeunload", stopQuestionSpeech);
+initTTSButton();
 
 // İŞLEM / KARALAMA TAHTASI (iPad Safari + Apple Pencil + Touch + Mouse)
 const SCRATCH_PALETTES = {
@@ -1075,6 +1758,7 @@ window.addEventListener("resize", () => {
 
 updateScratchColorUI();
 updateScratchActionButtons();
+renderGamifyUI();
 
 // DÖNGÜSEL (TEKRARSIZ) HAFIZA
 function getAskedCycleSet() {
@@ -1428,6 +2112,7 @@ function getSubjectBadgeClass(ders) {
 function renderQuestion() {
   const q = activeQuestions[currentIndex];
   selectedOptionKey = null;
+  stopQuestionSpeech();
   resetScratchpad(q.ders);
 
   const pct = Math.round((currentIndex / totalQCount) * 100);
@@ -1442,7 +2127,7 @@ function renderQuestion() {
   }
   badgeRow.innerHTML = badgesHtml;
 
-  document.getElementById("question-text").innerText = q.q;
+  renderQuestionTextWithHighlighter(q.q);
 
   const container = document.getElementById("options-container");
   container.innerHTML = "";
@@ -1479,6 +2164,7 @@ function selectOption(key, btnEl) {
 
 function confirmAnswer() {
   if (!selectedOptionKey) return;
+  stopQuestionSpeech();
 
   const currentQ = activeQuestions[currentIndex];
   const isCorrect = selectedOptionKey === currentQ.ans;
@@ -1555,6 +2241,7 @@ function renderReviewList() {
 }
 
 async function finishQuiz() {
+  stopQuestionSpeech();
   resetScratchpad();
   document.getElementById("screen-quiz").style.display = "none";
   document.getElementById("screen-result").style.display = "block";
@@ -1577,6 +2264,7 @@ async function finishQuiz() {
   `;
 
   const statusEl = document.getElementById("result-status");
+  const rewardEl = document.getElementById("reward-banner");
   const iconEl = document.getElementById("result-icon");
   const restartBtn = document.getElementById("btn-restart");
 
@@ -1585,11 +2273,25 @@ async function finishQuiz() {
     statusEl.className = "status-box status-success";
     statusEl.innerText = "Harikasın Egemen! Sınavı başarıyla geçtin. Babanın telefonuna rapor gönderildi, 1 saatlik süreni isteyebilirsin!";
     restartBtn.style.display = "none";
+
+    const reward = recordExamPassReward();
+    const parts = [
+      `+1 ⭐ Yıldız Kazandın! (Toplam: ${reward.stars} ⭐)`,
+      `🔥 ${reward.streak} Günlük Seri`
+    ];
+    if (reward.newlyUnlocked.length > 0) {
+      const names = reward.newlyUnlocked.map(t => `${t.icon} ${t.name}`).join(", ");
+      parts.push(`🎉 Yeni Tema Açıldı: ${names}!`);
+    }
+    rewardEl.textContent = parts.join("  •  ");
+    rewardEl.style.display = "block";
+
     launchConfetti();
   } else {
     iconEl.innerText = "💪";
     statusEl.className = "status-box status-fail";
     statusEl.innerText = `Bu sınavda ${correctCount} doğru yaptın. 1 saat kazanmak için en az ${minRequired} doğru gerekiyor. Aşağıdaki hatalı soruları inceleyip tekrar dene!`;
+    rewardEl.style.display = "none";
     restartBtn.style.display = "block";
   }
 
