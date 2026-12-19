@@ -81,7 +81,6 @@
     .btn:active:not(:disabled) { transform: scale(0.985); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Dinamik Hafta Grid'i + Soru Sayısı Rozeti */
     .week-container {
       max-height: 170px;
       overflow-y: auto;
@@ -127,7 +126,6 @@
     }
     .btn-preset:hover { background: #334155; }
 
-    /* KARMA MOD ANAHTARI */
     .karma-box {
       display: flex;
       justify-content: space-between;
@@ -194,4 +192,549 @@
       padding: 8px 10px;
       border-radius: 11px;
       margin-bottom: 12px;
-      font-
+      font-weight: 600;
+    }
+
+    .warn-box {
+      display: none;
+      font-size: 12.5px;
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 9px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 11px 14px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+    .row-label { font-size: 14.5px; font-weight: 700; }
+    .row-avail { font-size: 11px; color: var(--muted); font-weight: 600; display: block; margin-top: 2px; }
+    .stepper { display: flex; align-items: center; gap: 11px; }
+    .step-btn {
+      background: #334155;
+      color: white;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:active { transform: scale(0.92); }
+    .step-val { font-size: 17px; font-weight: 900; min-width: 22px; text-align: center; }
+
+    .total-box {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid var(--primary);
+      padding: 13px;
+      border-radius: 14px;
+      text-align: center;
+      margin: 16px 0;
+    }
+    .total-text { font-size: 15.5px; font-weight: 800; color: #C7D2FE; }
+
+    .toast {
+      display: none;
+      padding: 13px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid var(--success);
+      color: #6EE7B7;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .quick-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .quick-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .quick-link:hover { color: #E2E8F0; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <!-- PIN EKRANI -->
+  <div id="login-sec">
+    <h1>🔒 Yönetici Girişi</h1>
+    <p style="text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 20px;">
+      Egemen'in sınav ayarlarını yönetmek için PIN kodunuzu girin.
+    </p>
+    <input type="password" id="pin-input" class="pin-input" maxlength="4" placeholder="••••" pattern="[0-9]*" inputmode="numeric" autofocus>
+    <div class="pin-error" id="pin-error">Hatalı PIN kodu, tekrar deneyin.</div>
+    <button class="btn" onclick="checkPin()">Giriş Yap</button>
+  </div>
+
+  <!-- AYARLAR EKRANI -->
+  <div id="settings-sec" style="display: none;">
+    <h1>⚙️ Sınav Ayarları</h1>
+
+    <div class="section-title">
+      <span>Odak Müfredat Haftaları</span>
+      <span style="font-size: 11px; color: #38BDF8;" id="pool-info">Yükleniyor...</span>
+    </div>
+
+    <div class="week-container">
+      <div class="week-grid" id="week-grid"></div>
+    </div>
+
+    <div class="preset-row">
+      <button class="btn-preset" onclick="presetLastN(2)">⚡ Son 2 Hafta</button>
+      <button class="btn-preset" onclick="presetLastN(1)">🎯 Son Hafta</button>
+      <button class="btn-preset" onclick="presetLastN(4)">🗓️ Son 4 Hafta</button>
+      <button class="btn-preset" onclick="presetAll()">📚 Tüm Haftalar</button>
+    </div>
+
+    <div class="karma-box" id="karma-box" onclick="toggleKarma()">
+      <div>
+        <span class="karma-title">🔄 %40 Genel Tekrar Karma Modu</span>
+        <span class="karma-sub" id="karma-sub">Açık: %60 seçili odak haftalarından, %40 diğer tüm eski haftalardan otomatik gelir.</span>
+      </div>
+      <div class="toggle-pill"><div class="toggle-knob"></div></div>
+    </div>
+
+    <div class="week-desc" id="week-desc">Kapsam Belirleniyor...</div>
+    <div class="pool-breakdown" id="pool-breakdown">Soru havuzu hesaplanıyor...</div>
+    <div class="warn-box" id="warn-box"></div>
+
+    <div class="section-title">Ders Soru Dağılımı</div>
+
+    <div class="row-item">
+      <div>
+        <span class="row-label">📐 Matematik (Standart)</span>
+        <span class="row-avail" id="avail-mat_std">Seçili havuzda: -</span>
+      </div>
+      <div class="stepper">
+        <button class="step-btn" onclick="adj('mat_std', -1)">-</button>
+        <span class="step-val" id="val-mat_std">9</span>
+        <button class="step-btn" onclick="adj('mat_std', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="row-item">
+      <div>
+        <span class="row-label">⭐ Matematik (Yıldızlı/Zor)</span>
+        <span class="row-avail" id="avail-mat_zor">Seçili havuzda: -</span>
+      </div>
+      <div class="stepper">
+        <button class="step-btn" onclick="adj('mat_zor', -1)">-</button>
+        <span class="step-val" id="val-mat_zor">1</span>
+        <button class="step-btn" onclick="adj('mat_zor', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="row-item">
+      <div>
+        <span class="row-label">🔬 Fen Bilimleri</span>
+        <span class="row-avail" id="avail-fen">Seçili havuzda: -</span>
+      </div>
+      <div class="stepper">
+        <button class="step-btn" onclick="adj('fen', -1)">-</button>
+        <span class="step-val" id="val-fen">4</span>
+        <button class="step-btn" onclick="adj('fen', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="row-item">
+      <div>
+        <span class="row-label">📖 Türkçe</span>
+        <span class="row-avail" id="avail-turk">Seçili havuzda: -</span>
+      </div>
+      <div class="stepper">
+        <button class="step-btn" onclick="adj('turk', -1)">-</button>
+        <span class="step-val" id="val-turk">3</span>
+        <button class="step-btn" onclick="adj('turk', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="row-item">
+      <div>
+        <span class="row-label">🏡 Hayat Bilgisi</span>
+        <span class="row-avail" id="avail-hayat">Seçili havuzda: -</span>
+      </div>
+      <div class="stepper">
+        <button class="step-btn" onclick="adj('hayat', -1)">-</button>
+        <span class="step-val" id="val-hayat">3</span>
+        <button class="step-btn" onclick="adj('hayat', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="total-box">
+      <div class="total-text" id="total-text">Toplam: 20 Soru (Baraj: 16 Doğru / %80)</div>
+    </div>
+
+    <button class="btn" id="btn-save" onclick="saveSettings()">💾 Ayarları Kaydet</button>
+    <div class="toast" id="toast">✅ Ayarlar kaydedildi! iPad artık bu kurallarla çalışacak.</div>
+
+    <div class="quick-links">
+      <a class="quick-link" href="./index.html" target="_blank">🚀 Sınav Odası</a>
+      <a class="quick-link" href="https://docs.google.com/spreadsheets/d/1I02wGHAyVrFOtXvKL0W2MR63kYpZA3DHTpt_BgwUadk/edit" target="_blank">📚 Soru Havuzu</a>
+      <a class="quick-link" href="https://docs.google.com/spreadsheets/d/1s0zPUHzG3UDeuRoUwcEnBAclzftXPHf2ICp6PhE9Yik/edit" target="_blank">📈 Rapor Tablosu</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const SPREADSHEET_ID = "1I02wGHAyVrFOtXvKL0W2MR63kYpZA3DHTpt_BgwUadk";
+const SHEET_GID = "335545704";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwbVuLeIMczfhngptYngIgXv9zyGcyu2uIt4mUt6h8zS21GF4L4qqUxO76gGQFjFOVUOg/exec";
+
+let allQuestions = [];
+let weekCounts = {};
+let availableWeeks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14];
+let selectedWeeks = new Set([13, 14]);
+
+let cfg = {
+  hafta: "13+14",
+  mat_std: 9,
+  mat_zor: 1,
+  fen: 4,
+  turk: 3,
+  hayat: 3,
+  baraj: 80,
+  karma_mod: "1",
+  pin: "1903"
+};
+
+document.getElementById("pin-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") checkPin();
+});
+
+function checkPin() {
+  const entered = document.getElementById("pin-input").value.trim();
+  const errEl = document.getElementById("pin-error");
+  if (entered === cfg.pin) {
+    errEl.style.display = "none";
+    document.getElementById("login-sec").style.display = "none";
+    document.getElementById("settings-sec").style.display = "block";
+    initAdmin();
+  } else {
+    errEl.style.display = "block";
+    document.getElementById("pin-input").value = "";
+    document.getElementById("pin-input").focus();
+  }
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { row.push(cell); cell = ""; }
+      else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function parseWeeksString(wStr) {
+  const set = new Set();
+  if (!wStr || wStr === "TUMU") return new Set(availableWeeks);
+  const cleaned = String(wStr).replace(/;/g, "+").replace(/,/g, "+").replace(/\s/g, "");
+  const parts = cleaned.split("+");
+  parts.forEach(p => {
+    if (p.includes("-")) {
+      const [s, e] = p.split("-").map(Number);
+      if (!isNaN(s) && !isNaN(e)) {
+        for (let i = s; i <= e; i++) {
+          if (availableWeeks.includes(i)) set.add(i);
+        }
+      }
+    } else {
+      const n = parseInt(p, 10);
+      if (!isNaN(n)) set.add(n);
+    }
+  });
+  return set.size > 0 ? set : new Set(availableWeeks.slice(-2));
+}
+
+async function fetchQuestionsPool() {
+  try {
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+    const res = await fetch(csvUrl);
+    if (res.ok) {
+      const csvText = await res.text();
+      if (csvText && !csvText.trim().startsWith("<!DOCTYPE")) {
+        const rows = parseCSV(csvText);
+        const list = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || r.length < 8) continue;
+          const ders = (r[1] || "").trim();
+          const qText = (r[3] || "").trim();
+          const aktif = (r[8] || "1").trim();
+          const w = parseInt(r[10], 10);
+          if (ders && qText && aktif === "1" && !isNaN(w) && w > 0) {
+            list.push({ ders, zorluk: (r[9] || "Standart").trim(), hafta: w });
+          }
+        }
+        if (list.length > 0) return list;
+      }
+    }
+  } catch (e) {
+    console.log("CSV yedeğe geçiliyor:", e);
+  }
+
+  const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json`;
+  const res = await fetch(url);
+  const text = await res.text();
+  const json = JSON.parse(text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1));
+  const getVal = (cell) => {
+    if (!cell) return "";
+    if (cell.v !== null && cell.v !== undefined) return String(cell.v).trim();
+    if (cell.f !== null && cell.f !== undefined) return String(cell.f).trim();
+    return "";
+  };
+
+  const list = [];
+  json.table.rows.forEach(r => {
+    const c = r.c;
+    if (!c) return;
+    const ders = getVal(c[1]);
+    const qText = getVal(c[3]);
+    const aktif = getVal(c[8]) || "1";
+    const w = parseInt(getVal(c[10]), 10);
+    if (ders && qText && aktif === "1" && !isNaN(w) && w > 0) {
+      list.push({ ders, zorluk: getVal(c[9]) || "Standart", hafta: w });
+    }
+  });
+  return list;
+}
+
+async function loadAvailableWeeksFromSheet() {
+  try {
+    allQuestions = await fetchQuestionsPool();
+    weekCounts = {};
+    allQuestions.forEach(q => {
+      weekCounts[q.hafta] = (weekCounts[q.hafta] || 0) + 1;
+    });
+
+    const wks = Object.keys(weekCounts).map(Number).sort((a, b) => a - b);
+    if (wks.length > 0) availableWeeks = wks;
+  } catch (err) {
+    console.log("Tablodan hafta okunamadı, varsayılan liste devrede.");
+  }
+
+  document.getElementById("pool-info").innerText = `Toplam: ${allQuestions.length} Soru (${availableWeeks.length} Hafta)`;
+  renderWeekChips();
+}
+
+function renderWeekChips() {
+  const grid = document.getElementById("week-grid");
+  grid.innerHTML = "";
+  availableWeeks.forEach(w => {
+    const chip = document.createElement("div");
+    chip.className = "week-chip" + (selectedWeeks.has(w) ? " active" : "");
+    chip.id = `chip-${w}`;
+    const cnt = weekCounts[w] || 0;
+    chip.innerHTML = `<span class="week-chip-title">${w}. Hft</span><span class="week-chip-count">${cnt} soru</span>`;
+    chip.onclick = () => toggleWeek(w);
+    grid.appendChild(chip);
+  });
+}
+
+async function initAdmin() {
+  await loadAvailableWeeksFromSheet();
+  await loadRemoteSettings();
+}
+
+async function loadRemoteSettings() {
+  try {
+    const res = await fetch(APPS_SCRIPT_URL);
+    const data = await res.json();
+    if (data.result === "success" && data.settings) {
+      if (data.settings.hafta) {
+        cfg.hafta = data.settings.hafta;
+        selectedWeeks = parseWeeksString(cfg.hafta);
+      }
+      if (data.settings.mat_std !== undefined) cfg.mat_std = parseInt(data.settings.mat_std, 10);
+      if (data.settings.mat_zor !== undefined) cfg.mat_zor = parseInt(data.settings.mat_zor, 10);
+      if (data.settings.fen !== undefined) cfg.fen = parseInt(data.settings.fen, 10);
+      if (data.settings.turk !== undefined) cfg.turk = parseInt(data.settings.turk, 10);
+      if (data.settings.hayat !== undefined) cfg.hayat = parseInt(data.settings.hayat, 10);
+      if (data.settings.karma_mod !== undefined) cfg.karma_mod = String(data.settings.karma_mod);
+      if (data.settings.pin) cfg.pin = data.settings.pin;
+    }
+  } catch (err) {}
+  updateUI();
+}
+
+function toggleWeek(w) {
+  if (selectedWeeks.has(w)) {
+    if (selectedWeeks.size > 1) selectedWeeks.delete(w);
+  } else {
+    selectedWeeks.add(w);
+  }
+  updateUI();
+}
+
+function toggleKarma() {
+  cfg.karma_mod = cfg.karma_mod === "1" ? "0" : "1";
+  updateUI();
+}
+
+function presetLastN(n) {
+  selectedWeeks = new Set(availableWeeks.slice(-n));
+  updateUI();
+}
+
+function presetAll() {
+  selectedWeeks = new Set(availableWeeks);
+  updateUI();
+}
+
+function adj(key, delta) {
+  cfg[key] = Math.max(0, cfg[key] + delta);
+  updateUI();
+}
+
+function updateUI() {
+  availableWeeks.forEach(w => {
+    const el = document.getElementById(`chip-${w}`);
+    if (el) el.classList.toggle("active", selectedWeeks.has(w));
+  });
+
+  const sorted = Array.from(selectedWeeks).sort((a, b) => a - b);
+  cfg.hafta = sorted.join("+");
+
+  const karmaOn = cfg.karma_mod === "1";
+  const allSelected = sorted.length === availableWeeks.length;
+  const karmaBox = document.getElementById("karma-box");
+  karmaBox.classList.toggle("off", !karmaOn);
+  document.getElementById("karma-sub").innerText = karmaOn
+    ? "Açık: %60 seçili odak haftalarından, %40 diğer tüm eski haftalardan otomatik gelir."
+    : "Kapalı: Soruların tamamı (%100) yalnızca seçili haftalardan gelir.";
+
+  const descEl = document.getElementById("week-desc");
+  if (allSelected) {
+    descEl.innerText = "Kapsam: Tüm Haftalar (Genel Tekrar)";
+  } else {
+    let base = "";
+    if (sorted.length === 1) base = `${sorted[0]}. Hafta`;
+    else if (sorted.length === 2) base = `${sorted[0]} ve ${sorted[1]}. Hafta`;
+    else base = `${sorted[0]} – ${sorted[sorted.length - 1]}. Haftalar (${sorted.length} Hft)`;
+    descEl.innerText = karmaOn
+      ? `Kapsam: %60 Odak (${base}) + %40 Eski Haftalar`
+      : `Kapsam: %100 ${base}`;
+  }
+
+  const effectivePool = (karmaOn && !allSelected) ? allQuestions : allQuestions.filter(q => selectedWeeks.has(q.hafta));
+  const focusPool = allQuestions.filter(q => selectedWeeks.has(q.hafta));
+
+  const counts = {
+    mat_std: effectivePool.filter(q => q.ders.toLowerCase().includes("mat") && q.zorluk !== "Zor").length,
+    mat_zor: effectivePool.filter(q => q.ders.toLowerCase().includes("mat") && q.zorluk === "Zor").length,
+    fen: effectivePool.filter(q => q.ders.toLowerCase().includes("fen")).length,
+    turk: effectivePool.filter(q => q.ders.toLowerCase().includes("türk") || q.ders.toLowerCase().includes("turk")).length,
+    hayat: effectivePool.filter(q => q.ders.toLowerCase().includes("hayat") || q.ders.toLowerCase().includes("sosyal")).length
+  };
+
+  document.getElementById("pool-breakdown").innerText = (karmaOn && !allSelected)
+    ? `Odak Havuz: ${focusPool.length} Soru • Eski Havuz: ${allQuestions.length - focusPool.length} Soru (Toplam ${allQuestions.length})`
+    : `Seçili Havuz: ${focusPool.length} Soru (Mat: ${counts.mat_std + counts.mat_zor} • Fen: ${counts.fen} • Tr: ${counts.turk} • HB: ${counts.hayat})`;
+
+  document.getElementById("avail-mat_std").innerText = `Aktif havuzda: ${counts.mat_std} soru`;
+  document.getElementById("avail-mat_zor").innerText = `Aktif havuzda: ${counts.mat_zor} soru`;
+  document.getElementById("avail-fen").innerText = `Aktif havuzda: ${counts.fen} soru`;
+  document.getElementById("avail-turk").innerText = `Aktif havuzda: ${counts.turk} soru`;
+  document.getElementById("avail-hayat").innerText = `Aktif havuzda: ${counts.hayat} soru`;
+
+  const warnings = [];
+  if (allQuestions.length > 0) {
+    if (cfg.mat_std > counts.mat_std) warnings.push(`Matematik Standart (${cfg.mat_std} istendi, ${counts.mat_std} var)`);
+    if (cfg.mat_zor > counts.mat_zor) warnings.push(`Matematik Zor (${cfg.mat_zor} istendi, ${counts.mat_zor} var)`);
+    if (cfg.fen > counts.fen) warnings.push(`Fen (${cfg.fen} istendi, ${counts.fen} var)`);
+    if (cfg.turk > counts.turk) warnings.push(`Türkçe (${cfg.turk} istendi, ${counts.turk} var)`);
+    if (cfg.hayat > counts.hayat) warnings.push(`Hayat Bilgisi (${cfg.hayat} istendi, ${counts.hayat} var)`);
+  }
+  const warnEl = document.getElementById("warn-box");
+  if (warnings.length > 0) {
+    warnEl.style.display = "block";
+    warnEl.innerText = "⚠️ Dikkat: Bazı derslerde yeterli soru yok: " + warnings.join(", ");
+  } else {
+    warnEl.style.display = "none";
+  }
+
+  document.getElementById("val-mat_std").innerText = cfg.mat_std;
+  document.getElementById("val-mat_zor").innerText = cfg.mat_zor;
+  document.getElementById("val-fen").innerText = cfg.fen;
+  document.getElementById("val-turk").innerText = cfg.turk;
+  document.getElementById("val-hayat").innerText = cfg.hayat;
+
+  const total = cfg.mat_std + cfg.mat_zor + cfg.fen + cfg.turk + cfg.hayat;
+  const minPass = Math.ceil(total * 0.8);
+  document.getElementById("total-text").innerText = `Toplam: ${total} Soru (Baraj: ${minPass} Doğru / %80)`;
+}
+
+async function saveSettings() {
+  const btn = document.getElementById("btn-save");
+  btn.innerText = "Kaydediliyor... ⏳";
+  btn.disabled = true;
+
+  const sorted = Array.from(selectedWeeks).sort((a, b) => a - b);
+  cfg.hafta = sorted.join("+");
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "saveSettings",
+        settings: cfg
+      })
+    });
+
+    const toast = document.getElementById("toast");
+    toast.style.display = "block";
+    setTimeout(() => { toast.style.display = "none"; }, 3500);
+  } catch (err) {
+    alert("Kaydedilirken hata oluştu: " + err);
+  } finally {
+    btn.innerText = "💾 Ayarları Kaydet";
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
