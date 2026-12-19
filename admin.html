@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Sınav Yönetim Paneli</title>
+  <style>
+    :root {
+      --primary: #6366F1;
+      --primary-hover: #4F46E5;
+      --bg: #0B1120;
+      --card-bg: #1E293B;
+      --surface: #0F172A;
+      --border: #334155;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --success: #10B981;
+      --warn: #F59E0B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1E1B4B 0%, #0B1120 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 14px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 20px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
+    }
+    h1 { font-size: 22px; font-weight: 900; text-align: center; margin-bottom: 18px; color: #EEF2FF; letter-spacing: -0.3px; }
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      margin: 18px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 16px;
+      font-size: 26px;
+      text-align: center;
+      letter-spacing: 10px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: white;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .pin-input:focus { border-color: var(--primary); }
+    .pin-error { color: #F87171; font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 12px; display: none; }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      width: 100%;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Dinamik Hafta Grid'i + Soru Sayısı Rozeti */
+    .week-container {
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 6px;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .week-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .week-chip {
+      background: #1E293B;
+      border: 1.5px solid var(--border);
+      color: #CBD5E1;
+      padding: 8px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .week-chip-title { font-weight: 800; font-size: 13px; display: block; }
+    .week-chip-count { font-weight: 700; font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; }
+    .week-chip.active {
+      background: var(--primary);
+      border-color: #A5B4FC;
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+    .week-chip.active .week-chip-count { color: #E0E7FF; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .btn-preset {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #CBD5E1;
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-preset:hover { background: #334155; }
+
+    /* KARMA MOD ANAHTARI */
+    .karma-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1.5px solid rgba(16, 185, 129, 0.35);
+      padding: 12px 14px;
+      border-radius: 15px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .karma-box.off {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    .karma-title { font-size: 14px; font-weight: 800; color: #ECFDF5; display: block; }
+    .karma-box.off .karma-title { color: #CBD5E1; }
+    .karma-sub { font-size: 11.5px; color: #A7F3D0; font-weight: 600; display: block; margin-top: 3px; line-height: 1.35; }
+    .karma-box.off .karma-sub { color: var(--muted); }
+
+    .toggle-pill {
+      flex-shrink: 0;
+      width: 50px;
+      height: 28px;
+      border-radius: 99px;
+      background: var(--success);
+      position: relative;
+      transition: background 0.2s;
+    }
+    .karma-box.off .toggle-pill { background: #334155; }
+    .toggle-knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: white;
+      position: absolute;
+      top: 3px;
+      left: 25px;
+      transition: left 0.2s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .karma-box.off .toggle-knob { left: 3px; }
+
+    .week-desc {
+      font-size: 13px;
+      color: #38BDF8;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 9px 10px;
+      border-radius: 12px;
+    }
+
+    .pool-breakdown {
+      font-size: 12px;
+      color: #CBD5E1;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+      font-
